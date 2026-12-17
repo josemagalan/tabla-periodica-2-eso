@@ -97,6 +97,13 @@ h2{font-size:1.15rem;margin:0 0 4px}
 .pt .cell:disabled{opacity:1}
 .ph-cell{border:1.5px dashed #cbc6b9;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:.55rem;line-height:1.2;color:#8e897d;padding:2px;overflow:hidden;background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(0,0,0,.025) 6px 12px)}
 .ph-cell b{font-size:.68rem;color:#77736a}
+.pt.picking .cell:not(.on){background:#f3f1eb;border-color:#dcd7cc;opacity:.45}
+.pt.picking .cell:not(.on):hover{opacity:.8}
+.pt.picking .cell.on::after{content:'✓';position:absolute;top:1px;right:4px;font-size:.68rem;font-weight:900;color:var(--accent)}
+.pt .hdr{border:0;background:none;padding:2px 0;border-radius:6px;font-size:.74rem;color:var(--accent);font-weight:800;text-decoration:underline dotted;text-underline-offset:3px;align-items:center}
+.pt .hdr:hover{background:var(--accent-soft)}
+.link-note{background:var(--accent-soft);border-radius:10px;padding:8px 12px;color:var(--accent-dark)!important;font-weight:600}
+#link-msg input{font:inherit;font-size:.8rem;width:min(420px,80vw);padding:4px 6px;border:1px solid var(--line);border-radius:6px}
 .slot{grid-column:4 / 14;grid-row:2 / 5;display:flex;align-items:center;padding:4px 12px;min-width:0}
 
 /* ficha del elemento (dentro del hueco de la tabla) */
@@ -295,11 +302,30 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:0 16px 28px
           </div>
         </div>
         <div class="field">
-          <span class="lbl">Grupos</span>
-          <div class="chips" id="group-chips"></div>
-          <div class="chips-head">Periodos:</div>
-          <div class="chips" id="period-chips"></div>
-          <div class="chips-head"><button class="link" id="sel-all">Seleccionar todo</button>·<button class="link" id="sel-none">Quitar todo</button></div>
+          <span class="lbl">Elementos</span>
+          <div class="seg" data-cfg="pick">
+            <button data-v="groups">Por grupos y periodos</button>
+            <button data-v="table">Elegirlos en la tabla periódica</button>
+          </div>
+          <p class="desc link-note" id="link-note" hidden></p>
+          <div id="pick-groups" style="margin-top:10px">
+            <div class="chips-head">Grupos:</div>
+            <div class="chips" id="group-chips"></div>
+            <div class="chips-head">Periodos:</div>
+            <div class="chips" id="period-chips"></div>
+            <div class="chips-head"><button class="link" id="sel-all">Seleccionar todo</button>·<button class="link" id="sel-none">Quitar todo</button></div>
+          </div>
+          <div id="pick-table" hidden>
+            <p class="desc">Toca cada elemento para añadirlo o quitarlo. Si tocas el número de un grupo o de un periodo, se marca o se desmarca entero.</p>
+            <div class="chips-head" style="flex-wrap:wrap">
+              <button class="link" id="pt-all">Todos</button>·
+              <button class="link" id="pt-none">Ninguno</button>·
+              <button class="link" id="pt-20">Los 20 primeros (H–Ca)</button>·
+              <button class="link" id="pt-link">🔗 Copiar enlace con esta selección</button>
+              <span id="link-msg"></span>
+            </div>
+            <div class="pt-wrap" id="pick-host"></div>
+          </div>
         </div>
         <div class="field">
           <span class="lbl">Número de preguntas</span>
@@ -460,8 +486,16 @@ function buildTable(opts = {}){
     t.appendChild(el);
   };
   const div = (cls, html) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; return d; };
-  for (let g = 1; g <= 18; g++) place(div('gh', g), g + 1, 1);
-  for (let p = 1; p <= 7; p++) place(div('ph', p), 1, p + 1);
+  const hdr = (cls, n, kind) => {
+    if (!opts.onHeader) return div(cls, n);
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = cls + ' hdr'; b.textContent = n;
+    b.title = 'Marcar o desmarcar ' + (kind === 'g' ? 'el grupo ' : 'el periodo ') + n;
+    b.addEventListener('click', () => opts.onHeader(kind, n));
+    return b;
+  };
+  for (let g = 1; g <= 18; g++) place(hdr('gh', g, 'g'), g + 1, 1);
+  for (let p = 1; p <= 7; p++) place(hdr('ph', p, 'p'), 1, p + 1);
 
   const cells = new Map();
   for (const e of ELS){
@@ -614,17 +648,35 @@ const GROUPS = [
   ['g16','16 · Anfígenos'], ['g17','17 · Halógenos'], ['g18','18 · Gases nobles']
 ];
 const defaults = { mode: 'mix', diff: 'hard', count: '10', strictCase: true, strictAcc: false,
-                   groups: GROUPS.map(g => g[0]), periods: [1,2,3,4,5,6,7] };
+                   groups: GROUPS.map(g => g[0]), periods: [1,2,3,4,5,6,7], pick: 'groups', picked: [] };
 const saved = store.get(CKEY, {});
 const cfg = Object.assign({}, defaults, saved);
 if (!['mix', 's2n', 'n2s'].includes(cfg.mode)) cfg.mode = 'mix';
-const selGroups = new Set(cfg.groups), selPeriods = new Set(cfg.periods);
-function saveCfg(){ cfg.groups = [...selGroups]; cfg.periods = [...selPeriods]; store.set(CKEY, cfg); }
+const selGroups = new Set(cfg.groups), selPeriods = new Set(cfg.periods), selZ = new Set(cfg.picked);
 
-function selectedEls(){ return ELS.filter(e => selGroups.has(gkey(e)) && selPeriods.has(e.p)); }
+/* Enlace con una selección hecha (…/index.html?elementos=H,He,Li) */
+let fromLink = 0;
+try {
+  const qp = new URLSearchParams(location.search).get('elementos');
+  if (qp){
+    const wanted = qp.split(',').map(s => s.trim());
+    const zs = ELS.filter(e => wanted.includes(e.s)).map(e => e.z);
+    if (zs.length){ selZ.clear(); zs.forEach(z => selZ.add(z)); cfg.pick = 'table'; fromLink = zs.length; }
+  }
+} catch (e) {}
+
+function saveCfg(){ cfg.groups = [...selGroups]; cfg.periods = [...selPeriods]; cfg.picked = [...selZ]; store.set(CKEY, cfg); }
+
+function selectedEls(){
+  if (cfg.pick === 'table') return ELS.filter(e => selZ.has(e.z));
+  return ELS.filter(e => selGroups.has(gkey(e)) && selPeriods.has(e.p));
+}
 function updateSelCount(){
   const n = selectedEls().length;
-  $('#sel-count').textContent = n === 0 ? 'No has elegido ningún elemento.' : n + (n === 1 ? ' elemento seleccionado' : ' elementos seleccionados');
+  $('#sel-count').textContent = n === 0
+    ? (cfg.pick === 'table' ? 'Toca en la tabla los elementos con los que quieres practicar.' : 'No has elegido ningún elemento.')
+    : n + (n === 1 ? ' elemento seleccionado' : ' elementos seleccionados');
+  $('#pt-link').disabled = selZ.size === 0;
   $('#count-all').textContent = 'Todas (' + n + ')';
   $('#start').disabled = n === 0;
 }
@@ -664,7 +716,62 @@ function renderChips(){
 }
 $('#sel-all').addEventListener('click', () => { GROUPS.forEach(g => selGroups.add(g[0])); [1,2,3,4,5,6,7].forEach(p => selPeriods.add(p)); renderChips(); saveCfg(); });
 $('#sel-none').addEventListener('click', () => { selGroups.clear(); renderChips(); saveCfg(); });
-renderChips(); updateDiffDesc();
+
+/* ---- Elegir elementos en la tabla periódica ---- */
+let PT = null;
+function syncPick(save = true){
+  PT.cells.forEach((c, z) => { const on = selZ.has(z); c.classList.toggle('on', on); c.setAttribute('aria-pressed', String(on)); });
+  $('#link-msg').textContent = '';
+  updateSelCount();
+  if (save) saveCfg();
+}
+function renderPick(){
+  const host = $('#pick-host');
+  host.innerHTML = '';
+  PT = buildTable({
+    onClick: e => { selZ.has(e.z) ? selZ.delete(e.z) : selZ.add(e.z); syncPick(); },
+    onHeader: (kind, n) => {
+      const els = ELS.filter(e => kind === 'g' ? e.g === n : e.p === n);
+      const all = els.every(e => selZ.has(e.z));
+      els.forEach(e => all ? selZ.delete(e.z) : selZ.add(e.z));
+      syncPick();
+    }
+  });
+  PT.t.classList.add('picking');
+  host.appendChild(PT.t);
+  syncPick(false);
+}
+function updatePickView(){
+  const table = cfg.pick === 'table';
+  $('#pick-groups').hidden = table;
+  $('#pick-table').hidden = !table;
+  if (table && !PT) renderPick();
+  updateSelCount();
+}
+bindSeg($('[data-cfg="pick"]'), () => cfg.pick, v => { cfg.pick = v; updatePickView(); saveCfg(); });
+$('#pt-all').addEventListener('click', () => { ELS.forEach(e => selZ.add(e.z)); syncPick(); });
+$('#pt-none').addEventListener('click', () => { selZ.clear(); syncPick(); });
+$('#pt-20').addEventListener('click', () => { selZ.clear(); ELS.filter(e => e.z <= 20).forEach(e => selZ.add(e.z)); syncPick(); });
+$('#pt-link').addEventListener('click', async () => {
+  const syms = ELS.filter(e => selZ.has(e.z)).map(e => e.s).join(',');
+  const url = location.href.split(/[?#]/)[0] + '?elementos=' + syms;
+  const msg = $('#link-msg');
+  let ok = false;
+  try { await navigator.clipboard.writeText(url); ok = true; } catch (e) {}
+  if (ok) msg.textContent = '✓ Enlace copiado. Al abrirlo, saldrán marcados estos ' + selZ.size + ' elementos.';
+  else {
+    msg.innerHTML = 'Copia este enlace: <input readonly>';
+    const inp = msg.querySelector('input'); inp.value = url; inp.focus(); inp.select();
+  }
+});
+
+renderChips(); updateDiffDesc(); updatePickView();
+if (fromLink){
+  const note = $('#link-note');
+  note.hidden = false;
+  note.textContent = '📌 Has abierto un enlace con ' + fromLink + (fromLink === 1 ? ' elemento elegido' : ' elementos elegidos') + ' para practicar. Ya están marcados en la tabla.';
+  saveCfg();
+}
 
 /* =========================================================
    CUESTIONARIO
@@ -922,6 +1029,7 @@ document.addEventListener('keydown', ev => {
 });
 
 renderStudy();
+if (fromLink) setTab('practicar');
 })();
 </script>
 </body>

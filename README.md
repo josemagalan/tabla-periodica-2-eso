@@ -19,7 +19,11 @@ No incluye los lantanoides (57–71), los actinoides (89–103) ni los elementos
   Por defecto, los dos tipos de pregunta salen mezclados, pero también se puede practicar solo uno de ellos.
 - Por defecto se responde **escribiendo**. Se puede exigir o no la tilde y el uso correcto de mayúsculas en el símbolo (Na, no NA).
 - Para empezar hay una opción más fácil: **elegir entre 4 opciones**. Las opciones incorrectas son confusiones típicas, como So para el sodio o Nitrógeno para Na.
-- Filtros por grupos (familias) y periodos para ir por partes.
+- Para practicar solo unos elementos hay dos formas:
+  - **Por grupos y periodos**, con filtros para ir por partes.
+  - **Eligiéndolos en la tabla periódica**: se toca cada elemento para añadirlo o quitarlo. Si se toca el número de un grupo o de un periodo, se marca o se desmarca entero.
+- **Enlace con una selección:** desde «Elegirlos en la tabla periódica» se puede copiar un enlace que abre la app con esos elementos ya marcados. Sirve para pasar a los alumnos la lista de cada tema. Por ejemplo:
+  `https://josemagalan.github.io/tabla-periodica-2-eso/?elementos=H,He,Li,Be,B,C,N,O,F,Ne`
 - Pistas, rachas, corrección explicada y, al final, repaso de los fallos.
 - Se puede usar con el teclado: las teclas 1–4 eligen una opción e Intro pasa a la siguiente pregunta.
 
