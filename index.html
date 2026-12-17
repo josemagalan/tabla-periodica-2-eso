@@ -102,6 +102,14 @@ h2{font-size:1.15rem;margin:0 0 4px}
 .pt.picking .cell.on::after{content:'✓';position:absolute;top:1px;right:4px;font-size:.68rem;font-weight:900;color:var(--accent)}
 .pt .hdr{border:0;background:none;padding:2px 0;border-radius:6px;font-size:.74rem;color:var(--accent);font-weight:800;text-decoration:underline dotted;text-underline-offset:3px;align-items:center}
 .pt .hdr:hover{background:var(--accent-soft)}
+.pt.hdr-off .hdr{pointer-events:none;color:var(--muted);text-decoration:none}
+.pt.color-progress .cell.manual::before{content:'';position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#2b2f3c;opacity:.6}
+.legend .dot{width:8px;height:8px;border-radius:50%;background:#2b2f3c;opacity:.6;display:inline-block}
+.paint-bar{margin:-2px 0 14px;padding:10px 12px;background:#faf8f3;border:1px solid var(--line);border-radius:12px}
+.seg.paint button[data-v="good"][aria-pressed="true"]{background:var(--ok);border-color:var(--ok)}
+.seg.paint button[data-v="mid"][aria-pressed="true"]{background:#e0a21b;border-color:#e0a21b}
+.seg.paint button[data-v="bad"][aria-pressed="true"]{background:var(--ko);border-color:var(--ko)}
+.seg.paint button[data-v="clear"][aria-pressed="true"]{background:#77736a;border-color:#77736a}
 .link-note{background:var(--accent-soft);border-radius:10px;padding:8px 12px;color:var(--accent-dark)!important;font-weight:600}
 #link-msg input{font:inherit;font-size:.8rem;width:min(420px,80vw);padding:4px 6px;border:1px solid var(--line);border-radius:6px}
 .slot{grid-column:4 / 14;grid-row:2 / 5;display:flex;align-items:center;padding:4px 12px;min-width:0}
@@ -254,8 +262,18 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:0 16px 28px
           <span class="lbl">Colores</span>
           <div class="seg" data-study="color">
             <button data-v="type" aria-pressed="true">Tipo de elemento</button>
-            <button data-v="progress" aria-pressed="false">Mi progreso</button>
+            <button data-v="progress" aria-pressed="false">🚦 Mi semáforo</button>
           </div>
+        </div>
+      </div>
+      <div class="ctl paint-bar" id="paint-bar" hidden>
+        <span class="lbl">Marcar a mano</span>
+        <div class="seg paint" id="paint-seg">
+          <button data-v="view">👆 Solo ver la ficha</button>
+          <button data-v="good">🟢 Verde: me lo sé</button>
+          <button data-v="mid">🟡 Amarillo: más o menos</button>
+          <button data-v="bad">🔴 Rojo: no me lo sé</button>
+          <button data-v="clear">⚪ Quitar mi marca</button>
         </div>
       </div>
       <p class="sub" id="study-tip">Toca cualquier elemento para ver su ficha.</p>
@@ -264,8 +282,8 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:0 16px 28px
       <div class="progress-bar-row" id="progress-row" hidden>
         <div class="stats" id="progress-stats"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn primary" id="practice-weak">🎯 Practicar los que fallo</button>
-          <button class="btn" id="reset-progress">Borrar mi progreso</button>
+          <button class="btn primary" id="practice-color">🎯 Practicar por colores →</button>
+          <button class="btn" id="reset-progress">Borrar mi semáforo</button>
         </div>
       </div>
       <p class="foot-note">Aparecen los 73 elementos que entran este curso: del hidrógeno (1) al bario (56) y del hafnio (72) al radio (88). No entran los lantanoides (57–71), los actinoides (89–103) ni los elementos a partir del rutherfordio (104).</p>
@@ -306,6 +324,7 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:0 16px 28px
           <div class="seg" data-cfg="pick">
             <button data-v="groups">Por grupos y periodos</button>
             <button data-v="table">Elegirlos en la tabla periódica</button>
+            <button data-v="color">🚦 Por colores de mi semáforo</button>
           </div>
           <p class="desc link-note" id="link-note" hidden></p>
           <div id="pick-groups" style="margin-top:10px">
@@ -314,6 +333,10 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:0 16px 28px
             <div class="chips-head">Periodos:</div>
             <div class="chips" id="period-chips"></div>
             <div class="chips-head"><button class="link" id="sel-all">Seleccionar todo</button>·<button class="link" id="sel-none">Quitar todo</button></div>
+          </div>
+          <div id="pick-color" hidden style="margin-top:10px">
+            <p class="desc" style="margin-bottom:8px">Practica los elementos según su color en tu semáforo. Puedes pintarlos tú en <b>Estudiar → 🚦 Mi semáforo</b>.</p>
+            <div class="chips" id="color-chips"></div>
           </div>
           <div id="pick-table" hidden>
             <p class="desc">Toca cada elemento para añadirlo o quitarlo. Si tocas el número de un grupo o de un periodo, se marca o se desmarca entero.</p>
@@ -466,7 +489,13 @@ const store = {
 const PKEY = 'tabla2eso-progreso-v1', CKEY = 'tabla2eso-ajustes-v2';
 let PROG = store.get(PKEY, {});
 function saveResult(z, ok){ const r = PROG[z] || [0, 0]; ok ? r[0]++ : r[1]++; PROG[z] = r; store.set(PKEY, PROG); }
-function level(z){
+/* Semáforo: la marca puesta a mano manda; si no hay, se calcula con las respuestas */
+const MKEY = 'tabla2eso-marcas-v1';
+let MARKS = store.get(MKEY, {});
+function setMark(z, v){ if (v === 'clear') delete MARKS[z]; else MARKS[z] = v; store.set(MKEY, MARKS); }
+function level(z){ return MARKS[z] || autoLevel(z); }
+const LEVEL_TXT = { good: '🟢 verde', mid: '🟡 amarillo', bad: '🔴 rojo', none: '⚪ sin practicar' };
+function autoLevel(z){
   const r = PROG[z]; if (!r || r[0] + r[1] === 0) return 'none';
   const rate = r[0] / (r[0] + r[1]);
   if (r[0] >= 3 && rate >= 0.8) return 'good';
@@ -521,13 +550,27 @@ function buildTable(opts = {}){
 /* =========================================================
    VISTA ESTUDIAR
    ========================================================= */
-const study = { show: 'all', color: 'type', sel: null };
+const study = { show: 'all', color: 'type', sel: null, tool: 'view' };
 let ST = null;
+const painting = () => study.color === 'progress' && study.tool !== 'view';
 
 function renderStudy(){
   const host = $('#study-table');
   host.innerHTML = '';
-  ST = buildTable({ slot: true, onClick: (e, b) => { b.classList.add('revealed'); selectStudy(e); } });
+  ST = buildTable({
+    slot: true,
+    onClick: (e, b) => {
+      if (painting()){ setMark(e.z, study.tool); applyStudyColor(); }
+      b.classList.add('revealed');
+      selectStudy(e);
+    },
+    onHeader: (kind, n) => {
+      if (!painting()) return;
+      ELS.filter(e => kind === 'g' ? e.g === n : e.p === n).forEach(e => setMark(e.z, study.tool));
+      applyStudyColor();
+      if (study.sel) selectStudy(study.sel);
+    }
+  });
   host.appendChild(ST.t);
   applyStudyShow();
   applyStudyColor();
@@ -541,7 +584,8 @@ function selectStudy(e){
   ST.cells.forEach(c => c.classList.remove('sel'));
   ST.cells.get(e.z).classList.add('sel');
   const r = PROG[e.z];
-  const prog = r ? '<br>Tus respuestas: <b>' + r[0] + '</b> ✓ · <b>' + r[1] + '</b> ✗' : '';
+  const prog = (r ? '<br>Tus respuestas: <b>' + r[0] + '</b> ✓ · <b>' + r[1] + '</b> ✗' : '') +
+               (MARKS[e.z] ? '<br>Semáforo: <b>' + LEVEL_TXT[MARKS[e.z]] + '</b> (marcado a mano)' : '');
   ST.slot.innerHTML =
     '<div class="info">' +
       '<div class="tile c-' + e.c + '"><span class="z">' + e.z + '</span><span class="sy">' + e.s + '</span><span class="nm">' + esc(e.n) + '</span></div>' +
@@ -559,6 +603,15 @@ function applyStudyShow(){
   t.classList.toggle('hide-sym', study.show === 'name' || study.show === 'none');
   t.classList.toggle('hide-name', study.show === 'sym' || study.show === 'none');
   ST.cells.forEach(c => c.classList.remove('revealed'));
+  updateTip();
+}
+function updateTip(){
+  if (painting()){
+    $('#study-tip').innerHTML = study.tool === 'clear'
+      ? 'Toca un elemento para quitarle tu marca: volverá al color que le dan tus respuestas. Si tocas el número de un grupo o periodo, se quitan todas las del grupo o periodo.'
+      : 'Toca los elementos para pintarlos de <b>' + LEVEL_TXT[study.tool].slice(3) + '</b>. Si tocas el número de un grupo o de un periodo, se pinta entero.';
+    return;
+  }
   $('#study-tip').textContent = {
     all: 'Toca cualquier elemento para ver su ficha.',
     sym: 'Solo se ven los símbolos. ¿Sabes cómo se llama cada uno? Toca para comprobarlo.',
@@ -570,21 +623,25 @@ function applyStudyColor(){
   const prog = study.color === 'progress';
   ST.t.classList.toggle('color-progress', prog);
   const counts = { good: 0, mid: 0, bad: 0, none: 0 };
+  ST.t.classList.toggle('hdr-off', !painting());
+  $('#paint-bar').hidden = !prog;
+  updateTip();
   ST.cells.forEach((c, z) => {
     c.classList.remove('p-none', 'p-bad', 'p-mid', 'p-good');
     const l = level(z); counts[l]++;
     c.classList.add('p-' + l);
+    c.classList.toggle('manual', !!MARKS[z]);
   });
   const lg = $('#study-legend');
   if (prog){
     lg.innerHTML =
-      '<span><i style="background:var(--ok-bg);border-color:var(--ok)"></i>Dominado</span>' +
-      '<span><i style="background:var(--warn-bg);border-color:var(--warn)"></i>Aprendiendo</span>' +
-      '<span><i style="background:var(--ko-bg);border-color:var(--ko)"></i>Hay que repasar</span>' +
-      '<span><i style="background:var(--none);border-color:var(--none-b)"></i>Sin practicar</span>';
+      '<span><i style="background:var(--ok-bg);border-color:var(--ok)"></i>Verde: me lo sé</span>' +
+      '<span><i style="background:var(--warn-bg);border-color:var(--warn)"></i>Amarillo: más o menos</span>' +
+      '<span><i style="background:var(--ko-bg);border-color:var(--ko)"></i>Rojo: no me lo sé</span>' +
+      '<span><i style="background:var(--none);border-color:var(--none-b)"></i>Sin practicar</span>' +
+      '<span><b class="dot"></b>Marcado a mano (si no, el color sale de tus respuestas)</span>';
     $('#progress-row').hidden = false;
-    $('#progress-stats').innerHTML = 'Dominas <b>' + counts.good + '</b> de ' + ELS.length + ' elementos · aprendiendo: <b>' + counts.mid + '</b> · por repasar: <b>' + counts.bad + '</b>';
-    $('#practice-weak').disabled = counts.mid + counts.bad === 0;
+    $('#progress-stats').innerHTML = '🟢 Verdes: <b>' + counts.good + '</b> · 🟡 Amarillos: <b>' + counts.mid + '</b> · 🔴 Rojos: <b>' + counts.bad + '</b> · ⚪ Sin practicar: <b>' + counts.none + '</b>';
   } else {
     lg.innerHTML =
       '<span><i class="c-nm"></i>No metales</span>' +
@@ -603,26 +660,30 @@ function bindSeg(container, getter, setter){
 }
 bindSeg($('[data-study="show"]'), () => study.show, v => { study.show = v; applyStudyShow(); });
 bindSeg($('[data-study="color"]'), () => study.color, v => { study.color = v; applyStudyColor(); });
+bindSeg($('#paint-seg'), () => study.tool, v => { study.tool = v; applyStudyColor(); });
 
 let resetArmed = null;
 $('#reset-progress').addEventListener('click', e => {
   const b = e.currentTarget;
   if (!resetArmed){
     b.textContent = '¿Seguro? Pulsa otra vez';
-    resetArmed = setTimeout(() => { resetArmed = null; b.textContent = 'Borrar mi progreso'; }, 3000);
+    resetArmed = setTimeout(() => { resetArmed = null; b.textContent = 'Borrar mi semáforo'; }, 3000);
     return;
   }
   clearTimeout(resetArmed); resetArmed = null;
   PROG = {}; store.del(PKEY);
-  b.textContent = 'Borrar mi progreso';
+  MARKS = {}; store.del(MKEY);
+  b.textContent = 'Borrar mi semáforo';
   applyStudyColor();
   if (study.sel) selectStudy(study.sel);
 });
-$('#practice-weak').addEventListener('click', () => {
-  const list = ELS.filter(e => ['bad', 'mid'].includes(level(e.z)));
-  if (!list.length) return;
+$('#practice-color').addEventListener('click', () => {
+  cfg.pick = 'color';
+  syncPickSeg();
+  saveCfg();
   setTab('practicar');
-  startQuiz(list.map(e => ({ el: e, dir: dirFor(cfg.mode) })));
+  backToSetup();
+  $('#pick-color').scrollIntoView({ block: 'center' });
 });
 
 /* =========================================================
@@ -634,6 +695,7 @@ function setTab(name){
     $('#view-' + n).hidden = n !== name;
   });
   if (name === 'estudiar') renderStudy();
+  else if (!$('#setup').hidden) updatePickView();
   window.scrollTo({ top: 0 });
 }
 $('#tab-estudiar').addEventListener('click', () => setTab('estudiar'));
@@ -648,11 +710,11 @@ const GROUPS = [
   ['g16','16 · Anfígenos'], ['g17','17 · Halógenos'], ['g18','18 · Gases nobles']
 ];
 const defaults = { mode: 'mix', diff: 'hard', count: '10', strictCase: true, strictAcc: false,
-                   groups: GROUPS.map(g => g[0]), periods: [1,2,3,4,5,6,7], pick: 'groups', picked: [] };
+                   groups: GROUPS.map(g => g[0]), periods: [1,2,3,4,5,6,7], pick: 'groups', picked: [], colors: ['bad', 'mid'] };
 const saved = store.get(CKEY, {});
 const cfg = Object.assign({}, defaults, saved);
 if (!['mix', 's2n', 'n2s'].includes(cfg.mode)) cfg.mode = 'mix';
-const selGroups = new Set(cfg.groups), selPeriods = new Set(cfg.periods), selZ = new Set(cfg.picked);
+const selGroups = new Set(cfg.groups), selPeriods = new Set(cfg.periods), selZ = new Set(cfg.picked), selColors = new Set(cfg.colors);
 
 /* Enlace con una selección hecha (…/index.html?elementos=H,He,Li) */
 let fromLink = 0;
@@ -665,16 +727,18 @@ try {
   }
 } catch (e) {}
 
-function saveCfg(){ cfg.groups = [...selGroups]; cfg.periods = [...selPeriods]; cfg.picked = [...selZ]; store.set(CKEY, cfg); }
+function saveCfg(){ cfg.groups = [...selGroups]; cfg.periods = [...selPeriods]; cfg.picked = [...selZ]; cfg.colors = [...selColors]; store.set(CKEY, cfg); }
 
 function selectedEls(){
   if (cfg.pick === 'table') return ELS.filter(e => selZ.has(e.z));
+  if (cfg.pick === 'color') return ELS.filter(e => selColors.has(level(e.z)));
   return ELS.filter(e => selGroups.has(gkey(e)) && selPeriods.has(e.p));
 }
 function updateSelCount(){
   const n = selectedEls().length;
   $('#sel-count').textContent = n === 0
-    ? (cfg.pick === 'table' ? 'Toca en la tabla los elementos con los que quieres practicar.' : 'No has elegido ningún elemento.')
+    ? (cfg.pick === 'table' ? 'Toca en la tabla los elementos con los que quieres practicar.'
+       : cfg.pick === 'color' ? 'No tienes ningún elemento de esos colores.' : 'No has elegido ningún elemento.')
     : n + (n === 1 ? ' elemento seleccionado' : ' elementos seleccionados');
   $('#pt-link').disabled = selZ.size === 0;
   $('#count-all').textContent = 'Todas (' + n + ')';
@@ -741,14 +805,23 @@ function renderPick(){
   host.appendChild(PT.t);
   syncPick(false);
 }
+function renderColorChips(){
+  const counts = { good: 0, mid: 0, bad: 0, none: 0 };
+  ELS.forEach(e => counts[level(e.z)]++);
+  makeChips($('#color-chips'), [
+    ['bad', '🔴 Rojos (' + counts.bad + ')'], ['mid', '🟡 Amarillos (' + counts.mid + ')'],
+    ['good', '🟢 Verdes (' + counts.good + ')'], ['none', '⚪ Sin practicar (' + counts.none + ')']
+  ], selColors);
+}
 function updatePickView(){
-  const table = cfg.pick === 'table';
-  $('#pick-groups').hidden = table;
-  $('#pick-table').hidden = !table;
-  if (table && !PT) renderPick();
+  $('#pick-groups').hidden = cfg.pick !== 'groups';
+  $('#pick-table').hidden = cfg.pick !== 'table';
+  $('#pick-color').hidden = cfg.pick !== 'color';
+  if (cfg.pick === 'table' && !PT) renderPick();
+  if (cfg.pick === 'color') renderColorChips();
   updateSelCount();
 }
-bindSeg($('[data-cfg="pick"]'), () => cfg.pick, v => { cfg.pick = v; updatePickView(); saveCfg(); });
+const syncPickSeg = bindSeg($('[data-cfg="pick"]'), () => cfg.pick, v => { cfg.pick = v; updatePickView(); saveCfg(); });
 $('#pt-all').addEventListener('click', () => { ELS.forEach(e => selZ.add(e.z)); syncPick(); });
 $('#pt-none').addEventListener('click', () => { selZ.clear(); syncPick(); });
 $('#pt-20').addEventListener('click', () => { selZ.clear(); ELS.filter(e => e.z <= 20).forEach(e => selZ.add(e.z)); syncPick(); });
@@ -1012,7 +1085,7 @@ function showResults(){
 function backToSetup(){
   Q = null;
   $('#quiz').hidden = true; $('#results').hidden = true; $('#setup').hidden = false;
-  updateSelCount();
+  updatePickView();
 }
 $('#start').addEventListener('click', () => startQuiz());
 $('#quit').addEventListener('click', backToSetup);

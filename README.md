@@ -12,14 +12,18 @@ No incluye los lantanoides (57–71), los actinoides (89–103) ni los elementos
 - Al tocar un elemento aparece su ficha: número atómico, grupo y familia, periodo y tipo.
 - Curiosidades sobre los símbolos «raros» (Na, K, Fe, Cu, Ag, Au, Hg, Pb, Sn, Sb, S, W).
 - Modo repaso: se ocultan los símbolos, los nombres o ambos, y el alumno toca cada casilla para comprobar.
-- «Mi progreso»: colorea la tabla según lo que el alumno domina y permite practicar solo los elementos que más falla.
+- **🚦 Mi semáforo:** colorea la tabla en verde («me lo sé»), amarillo («más o menos») y rojo («no me lo sé»).
+  - El color sale solo de las respuestas en la práctica.
+  - El alumno también puede **pintar cada elemento a mano**, o un grupo o un periodo entero tocando su número. La marca a mano manda sobre el color automático.
+  - Después puede **practicar solo los elementos de los colores que elija**, por ejemplo solo los rojos, o los rojos y los amarillos.
 
 ### 🎯 Practicar
 - Se ve un **símbolo** y hay que **escribir el nombre** (Fe → Hierro), o se ve un **nombre** y hay que **escribir el símbolo** (Hierro → Fe).
   Por defecto, los dos tipos de pregunta salen mezclados, pero también se puede practicar solo uno de ellos.
 - Por defecto se responde **escribiendo**. Se puede exigir o no la tilde y el uso correcto de mayúsculas en el símbolo (Na, no NA).
 - Para empezar hay una opción más fácil: **elegir entre 4 opciones**. Las opciones incorrectas son confusiones típicas, como So para el sodio o Nitrógeno para Na.
-- Para practicar solo unos elementos hay dos formas:
+- Para practicar solo unos elementos hay tres formas:
+  - **Por colores del semáforo** (rojos, amarillos, verdes o sin practicar).
   - **Por grupos y periodos**, con filtros para ir por partes.
   - **Eligiéndolos en la tabla periódica**: se toca cada elemento para añadirlo o quitarlo. Si se toca el número de un grupo o de un periodo, se marca o se desmarca entero.
 - **Enlace con una selección:** desde «Elegirlos en la tabla periódica» se puede copiar un enlace que abre la app con esos elementos ya marcados. Sirve para pasar a los alumnos la lista de cada tema. Por ejemplo:
