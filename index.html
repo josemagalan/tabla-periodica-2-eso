@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Los elementos químicos · 2º ESO</title>
+<meta name="description" content="Aplicación interactiva para aprender los nombres y los símbolos de los elementos químicos. 2º ESO.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='12' fill='%235a3aa6'/%3E%3Ctext x='32' y='43' font-family='Arial' font-weight='bold' font-size='28' text-anchor='middle' fill='white'%3EFe%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f5f3ee; --ink:#1f2330; --muted:#5f6576; --card:#fff; --line:#e2ded4;
+  --accent:#5a3aa6; --accent-dark:#432a82; --accent-soft:#efeafb;
+  --nm:#d5e9f8; --nm-b:#6ea7d6;
+  --sm:#fbdfa3; --sm-b:#d79f36;
+  --me:#e7ddf6; --me-b:#9b83c8;
+  --gn:#d3ecbd; --gn-b:#79b44b;
+  --ok:#24915a; --ok-bg:#e2f5ea; --ko:#d23f3f; --ko-bg:#fde7e7; --warn:#b4741a; --warn-bg:#fdf1d8;
+  --none:#eeebe4; --none-b:#cdc8bc;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:default}
+kbd{font-family:inherit}
+.wrap{max-width:1220px;margin:0 auto;padding:0 16px}
+[hidden]{display:none!important}
+
+/* ---------- Cabecera ---------- */
+header.top{background:linear-gradient(135deg,#432a82,#6a4cc4);color:#fff}
+header.top .wrap{display:flex;align-items:center;gap:14px 20px;flex-wrap:wrap;padding-top:14px;padding-bottom:14px}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.logo{width:46px;height:50px;border-radius:9px;background:#fff;color:var(--accent-dark);display:grid;place-items:center;font-weight:800;font-size:1.35rem;position:relative;flex:none}
+.logo small{position:absolute;top:3px;left:6px;font-size:.6rem;font-weight:700}
+.brand h1{font-size:1.3rem;margin:0;line-height:1.15}
+.brand p{margin:0;font-size:.88rem;opacity:.85}
+nav.tabs{display:flex;gap:4px;background:rgba(255,255,255,.15);padding:4px;border-radius:999px}
+nav.tabs button{border:0;background:transparent;color:#fff;padding:8px 20px;border-radius:999px;font-weight:650}
+nav.tabs button[aria-selected="true"]{background:#fff;color:var(--accent-dark)}
+
+main{padding:20px 0 36px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.panel + .panel{margin-top:16px}
+h2{font-size:1.15rem;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 14px;font-size:.93rem}
+
+/* ---------- Controles ---------- */
+.controls{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-bottom:14px}
+.ctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ctl > .lbl{font-size:.85rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button,.chip{border:1.5px solid var(--line);background:#fff;padding:7px 14px;border-radius:999px;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.seg button:hover,.chip:hover{border-color:#bdb5e3}
+.seg button[aria-pressed="true"],.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip{font-size:.86rem;padding:6px 12px}
+.btn{border:1.5px solid var(--line);background:#fff;padding:9px 18px;border-radius:12px;font-weight:650}
+.btn:hover:not(:disabled){border-color:#bdb5e3}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover:not(:disabled){background:var(--accent-dark)}
+.btn.primary:disabled{opacity:.45}
+.btn.ghost{background:transparent}
+.btn.big{font-size:1.08rem;padding:12px 26px}
+.link{border:0;background:none;color:var(--accent);font-weight:650;padding:2px 4px;text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- Tabla periódica ---------- */
+.pt-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:4px 2px 8px}
+.pt{display:grid;grid-template-columns:20px repeat(18,minmax(46px,1fr));gap:3px;min-width:900px}
+.pt .gh,.pt .ph{font-size:.72rem;color:var(--muted);font-weight:700;display:flex;align-items:flex-end;justify-content:center}
+.pt .ph{align-items:center}
+.cell{position:relative;aspect-ratio:1/1.08;border-radius:7px;border:1.5px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;min-width:0;transition:transform .12s,box-shadow .12s;background:#fff}
+.cell:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 4px 10px rgba(40,30,80,.15);z-index:2}
+.cell .z{position:absolute;top:2px;left:4px;font-size:.6rem;font-weight:600;opacity:.75}
+.cell .sy{font-weight:800;font-size:1.05rem;line-height:1.05}
+.cell .nm{font-size:.5rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px;opacity:.85}
+@media (min-width:1120px){
+  .cell .sy{font-size:1.3rem}
+  .cell .nm{font-size:.6rem}
+  .cell .z{font-size:.66rem}
+}
+.c-nm{background:var(--nm);border-color:var(--nm-b)}
+.c-sm{background:var(--sm);border-color:var(--sm-b)}
+.c-me{background:var(--me);border-color:var(--me-b)}
+.c-gn{background:var(--gn);border-color:var(--gn-b)}
+.pt.hide-sym .cell:not(.revealed) .sy,
+.pt.hide-name .cell:not(.revealed) .nm{visibility:hidden}
+.pt.color-progress .cell.p-none{background:var(--none);border-color:var(--none-b)}
+.pt.color-progress .cell.p-bad{background:var(--ko-bg);border-color:var(--ko)}
+.pt.color-progress .cell.p-mid{background:var(--warn-bg);border-color:var(--warn)}
+.pt.color-progress .cell.p-good{background:var(--ok-bg);border-color:var(--ok)}
+.pt.neutral .cell{background:#f3f1eb;border-color:#d5d0c4}
+.pt.neutral .cell .sy,.pt.neutral .cell .nm,.pt.neutral .cell .z{visibility:hidden}
+.pt.neutral .cell.r-ok .sy,.pt.neutral .cell.r-ok .z,.pt.neutral .cell.r-ko .sy,.pt.neutral .cell.r-ko .z{visibility:visible}
+.cell.sel{outline:3px solid var(--accent);outline-offset:1px;z-index:3}
+.cell.r-ok{outline:3px solid var(--ok);outline-offset:1px;background:var(--ok-bg)!important;border-color:var(--ok)!important;z-index:3;animation:pop .35s}
+.cell.r-ko{outline:3px solid var(--ko);outline-offset:1px;background:var(--ko-bg)!important;border-color:var(--ko)!important;z-index:3}
+.pt .cell:disabled{opacity:1}
+.ph-cell{border:1.5px dashed #cbc6b9;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:.55rem;line-height:1.2;color:#8e897d;padding:2px;overflow:hidden;background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(0,0,0,.025) 6px 12px)}
+.ph-cell b{font-size:.68rem;color:#77736a}
+.slot{grid-column:4 / 14;grid-row:2 / 5;display:flex;align-items:center;padding:4px 12px;min-width:0}
+
+/* ficha del elemento (dentro del hueco de la tabla) */
+.info{display:flex;gap:16px;align-items:center;width:100%;min-width:0}
+.tile{position:relative;aspect-ratio:1/1.08;border:2px solid;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}
+.tile .z{position:absolute;top:5px;left:8px;font-weight:700;font-size:.8rem;opacity:.8}
+.tile .sy{font-weight:800;line-height:1}
+.tile .nm{font-size:.72rem;margin-top:3px}
+.info .tile{width:96px}
+.info .tile .sy{font-size:2.3rem}
+.info h3{margin:0;font-size:1.35rem;line-height:1.1}
+.info .meta{font-size:.84rem;color:var(--muted);margin:3px 0 0}
+.info .meta b{color:var(--ink)}
+.info .nota{font-size:.82rem;margin:6px 0 0;background:var(--accent-soft);border-radius:8px;padding:5px 9px}
+.info-empty{color:var(--muted);font-size:.95rem;text-align:center;width:100%}
+.info-empty b{color:var(--ink)}
+
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:10px;font-size:.88rem}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:18px;height:18px;border-radius:5px;border:1.5px solid;display:inline-block}
+.foot-note{font-size:.82rem;color:var(--muted);margin:10px 0 0}
+
+.progress-bar-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.progress-bar-row .stats{font-size:.92rem}
+
+/* ---------- Ajustes de práctica ---------- */
+.setup-grid{display:grid;gap:18px}
+.field > .lbl{display:block;font-size:.85rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin-bottom:8px}
+.field .desc{font-size:.86rem;color:var(--muted);margin:7px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips-head{display:flex;gap:6px;align-items:center;margin:6px 0 4px;font-size:.84rem;color:var(--muted)}
+.checks{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:4px}
+.checks label{display:inline-flex;align-items:center;gap:8px;font-size:.93rem;cursor:pointer}
+.checks input{width:18px;height:18px;accent-color:var(--accent)}
+.start-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-top:6px}
+.count-note{color:var(--muted);font-size:.92rem}
+
+/* ---------- Pregunta ---------- */
+.qtop{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.qtop .count{font-weight:700;font-size:.95rem}
+.bar{flex:1;min-width:120px;height:10px;background:#ece8f7;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6a4cc4,#2fae6c);border-radius:99px;transition:width .35s}
+.pill{background:#f3f1ec;border-radius:99px;padding:4px 11px;font-weight:700;font-size:.9rem}
+.qbody{max-width:760px;margin:0 auto;text-align:center}
+.qbody.wide{max-width:none}
+.ask{font-size:1.08rem;color:var(--muted);margin:4px 0 12px;font-weight:600}
+.prompt{display:flex;justify-content:center;margin-bottom:20px}
+.prompt .tile{width:150px}
+.prompt .tile .sy{font-size:3.8rem}
+.prompt .tile .z{font-size:1rem;top:8px;left:11px}
+.name-big{font-size:2.4rem;font-weight:800;letter-spacing:.01em;padding:6px 26px;border-radius:14px;background:var(--accent-soft);color:var(--accent-dark)}
+.loc-prompt{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.loc-prompt .ask{margin:0}
+.loc-prompt .name-big{font-size:1.8rem}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:560px;margin:0 auto}
+.opt{display:flex;align-items:center;gap:12px;border:2px solid var(--line);background:#fff;border-radius:14px;padding:13px 16px;font-size:1.12rem;font-weight:650;text-align:left;transition:transform .1s,border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:#a998de;transform:translateY(-1px)}
+.opt kbd{flex:none;width:24px;height:24px;border-radius:6px;background:#f1eef9;color:var(--accent);font-size:.78rem;display:grid;place-items:center;font-weight:800}
+.opt.sym span{font-size:1.45rem;font-weight:800}
+.opt.good{border-color:var(--ok);background:var(--ok-bg)}
+.opt.bad{border-color:var(--ko);background:var(--ko-bg)}
+.opt:disabled:not(.good):not(.bad){opacity:.55}
+.typed{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.typed input{font:inherit;font-size:1.35rem;padding:11px 16px;border:2px solid var(--line);border-radius:14px;width:min(360px,100%);text-align:center;outline:none;background:#fff}
+.typed input:focus{border-color:var(--accent)}
+.typed input.good{border-color:var(--ok);background:var(--ok-bg)}
+.typed input.bad{border-color:var(--ko);background:var(--ko-bg)}
+.q-tools{display:flex;justify-content:center;gap:10px;margin-top:14px}
+.q-tools .btn{font-size:.92rem;padding:7px 14px}
+.hint{margin:12px auto 0;max-width:560px;background:#fff8e1;border:1px solid #f1d98a;border-radius:12px;padding:9px 14px;font-size:.95rem}
+.fb{margin:16px auto 0;max-width:620px;border-radius:14px;padding:12px 16px;text-align:left;animation:fade .25s}
+.fb.ok{background:var(--ok-bg);border:1.5px solid #9fd8b7}
+.fb.ko{background:var(--ko-bg);border:1.5px solid #f0aaaa}
+.fb-head{font-weight:800;font-size:1.12rem;margin-bottom:2px}
+.fb.ok .fb-head{color:var(--ok)}
+.fb.ko .fb-head{color:var(--ko)}
+.fb p{margin:4px 0}
+.fb-info{display:flex;gap:10px;align-items:center;margin-top:8px;font-size:.9rem}
+.mini{flex:none;width:38px;height:40px;border-radius:7px;border:1.5px solid;display:grid;place-items:center;font-weight:800;font-size:1rem}
+.nota{font-size:.88rem}
+.next-row{margin-top:14px;display:flex;justify-content:center}
+.shake{animation:shake .35s}
+
+/* ---------- Resultados ---------- */
+.res-head{display:flex;align-items:center;gap:22px;flex-wrap:wrap;justify-content:center;text-align:left;margin-bottom:14px}
+.ring{--p:0;width:120px;height:120px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),#ece8f7 0);display:grid;place-items:center;flex:none}
+.ring b{width:92px;height:92px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:1.7rem}
+.res-head h2{font-size:1.5rem}
+.res-head p{margin:2px 0;color:var(--muted)}
+.wrong-list{list-style:none;padding:0;margin:8px auto 0;max-width:640px;display:grid;gap:8px;text-align:left}
+.wrong-list li{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff}
+.wrong-list .given{margin-left:auto;font-size:.86rem;color:var(--ko);text-align:right}
+.res-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+
+footer{color:var(--muted);font-size:.82rem;text-align:center;padding:0 16px 28px}
+
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:560px){
+  .brand h1{font-size:1.1rem}
+  .opts{grid-template-columns:1fr}
+  .name-big{font-size:1.9rem}
+  .prompt .tile{width:124px}
+  .prompt .tile .sy{font-size:3.1rem}
+  .panel{padding:14px}
+  .qtop{gap:8px 10px}
+  .qtop .count{margin-right:auto}
+  .qtop .bar{order:5;flex-basis:100%}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><small>26</small>Fe</div>
+      <div>
+        <h1>Los elementos químicos</h1>
+        <p>Nombres y símbolos · 2º ESO</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Secciones">
+      <button role="tab" id="tab-estudiar" aria-selected="true" aria-controls="view-estudiar">📖 Estudiar</button>
+      <button role="tab" id="tab-practicar" aria-selected="false" aria-controls="view-practicar">🎯 Practicar</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- =================== ESTUDIAR =================== -->
+  <section id="view-estudiar" role="tabpanel" aria-labelledby="tab-estudiar">
+    <div class="panel">
+      <div class="controls">
+        <div class="ctl">
+          <span class="lbl">Mostrar</span>
+          <div class="seg" data-study="show">
+            <button data-v="all" aria-pressed="true">Símbolo y nombre</button>
+            <button data-v="sym" aria-pressed="false">Solo símbolo</button>
+            <button data-v="name" aria-pressed="false">Solo nombre</button>
+            <button data-v="none" aria-pressed="false">Nada (repaso)</button>
+          </div>
+        </div>
+        <div class="ctl">
+          <span class="lbl">Colores</span>
+          <div class="seg" data-study="color">
+            <button data-v="type" aria-pressed="true">Tipo de elemento</button>
+            <button data-v="progress" aria-pressed="false">Mi progreso</button>
+          </div>
+        </div>
+      </div>
+      <p class="sub" id="study-tip">Toca cualquier elemento para ver su ficha.</p>
+      <div class="pt-wrap" id="study-table"></div>
+      <div class="legend" id="study-legend"></div>
+      <div class="progress-bar-row" id="progress-row" hidden>
+        <div class="stats" id="progress-stats"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn primary" id="practice-weak">🎯 Practicar los que fallo</button>
+          <button class="btn" id="reset-progress">Borrar mi progreso</button>
+        </div>
+      </div>
+      <p class="foot-note">Aparecen los 73 elementos que entran este curso: del hidrógeno (1) al bario (56) y del hafnio (72) al radio (88). No entran los lantanoides (57–71), los actinoides (89–103) ni los elementos a partir del rutherfordio (104).</p>
+    </div>
+  </section>
+
+  <!-- =================== PRACTICAR =================== -->
+  <section id="view-practicar" role="tabpanel" aria-labelledby="tab-practicar" hidden>
+
+    <!-- Ajustes -->
+    <div class="panel" id="setup">
+      <h2>¿Qué quieres practicar?</h2>
+      <p class="sub">Elige el tipo de pregunta, la dificultad y los elementos.</p>
+      <div class="setup-grid">
+        <div class="field">
+          <span class="lbl">Tipo de pregunta</span>
+          <div class="seg" data-cfg="mode">
+            <button data-v="s2n">Símbolo → Nombre</button>
+            <button data-v="n2s">Nombre → Símbolo</button>
+            <button data-v="mix">Mezcla</button>
+            <button data-v="loc">¿Dónde está en la tabla?</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="lbl">Dificultad</span>
+          <div class="seg" data-cfg="diff">
+            <button data-v="easy">Fácil</button>
+            <button data-v="hard">Difícil</button>
+          </div>
+          <p class="desc" id="diff-desc"></p>
+          <div class="checks" id="strict-opts">
+            <label><input type="checkbox" id="strict-case"> Exigir mayúsculas y minúsculas en el símbolo (Na, no NA ni na)</label>
+            <label><input type="checkbox" id="strict-acc"> Exigir tildes en el nombre (Fósforo, no Fosforo)</label>
+          </div>
+        </div>
+        <div class="field">
+          <span class="lbl">Grupos</span>
+          <div class="chips" id="group-chips"></div>
+          <div class="chips-head">Periodos:</div>
+          <div class="chips" id="period-chips"></div>
+          <div class="chips-head"><button class="link" id="sel-all">Seleccionar todo</button>·<button class="link" id="sel-none">Quitar todo</button></div>
+        </div>
+        <div class="field">
+          <span class="lbl">Número de preguntas</span>
+          <div class="seg" data-cfg="count">
+            <button data-v="10">10</button>
+            <button data-v="20">20</button>
+            <button data-v="all" id="count-all">Todas</button>
+          </div>
+        </div>
+        <div class="start-row">
+          <button class="btn primary big" id="start">¡Empezar!</button>
+          <span class="count-note" id="sel-count"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pregunta -->
+    <div class="panel" id="quiz" hidden>
+      <div class="qtop">
+        <span class="count" id="q-count"></span>
+        <div class="bar" aria-hidden="true"><i id="q-bar"></i></div>
+        <span class="pill" id="q-score" title="Aciertos"></span>
+        <span class="pill" id="q-streak" title="Racha de aciertos"></span>
+        <button class="btn ghost" id="quit">Salir</button>
+      </div>
+      <div class="qbody" id="qbody"></div>
+    </div>
+
+    <!-- Resultados -->
+    <div class="panel" id="results" hidden></div>
+  </section>
+</main>
+
+<footer>Tu progreso se guarda solo en este navegador y en este dispositivo.</footer>
+
+<script>
+(() => {
+'use strict';
+
+/* =========================================================
+   DATOS: [número atómico, símbolo, nombre, grupo, periodo, tipo]
+   tipo: nm = no metal, sm = semimetal, me = metal, gn = gas noble
+   ========================================================= */
+const RAW = [
+  [1,'H','Hidrógeno',1,1,'nm'],   [2,'He','Helio',18,1,'gn'],
+  [3,'Li','Litio',1,2,'me'],      [4,'Be','Berilio',2,2,'me'],     [5,'B','Boro',13,2,'sm'],
+  [6,'C','Carbono',14,2,'nm'],    [7,'N','Nitrógeno',15,2,'nm'],   [8,'O','Oxígeno',16,2,'nm'],
+  [9,'F','Flúor',17,2,'nm'],      [10,'Ne','Neón',18,2,'gn'],
+  [11,'Na','Sodio',1,3,'me'],     [12,'Mg','Magnesio',2,3,'me'],   [13,'Al','Aluminio',13,3,'me'],
+  [14,'Si','Silicio',14,3,'sm'],  [15,'P','Fósforo',15,3,'nm'],    [16,'S','Azufre',16,3,'nm'],
+  [17,'Cl','Cloro',17,3,'nm'],    [18,'Ar','Argón',18,3,'gn'],
+  [19,'K','Potasio',1,4,'me'],    [20,'Ca','Calcio',2,4,'me'],     [21,'Sc','Escandio',3,4,'me'],
+  [22,'Ti','Titanio',4,4,'me'],   [23,'V','Vanadio',5,4,'me'],     [24,'Cr','Cromo',6,4,'me'],
+  [25,'Mn','Manganeso',7,4,'me'], [26,'Fe','Hierro',8,4,'me'],     [27,'Co','Cobalto',9,4,'me'],
+  [28,'Ni','Níquel',10,4,'me'],   [29,'Cu','Cobre',11,4,'me'],     [30,'Zn','Cinc',12,4,'me'],
+  [31,'Ga','Galio',13,4,'me'],    [32,'Ge','Germanio',14,4,'sm'],  [33,'As','Arsénico',15,4,'sm'],
+  [34,'Se','Selenio',16,4,'nm'],  [35,'Br','Bromo',17,4,'nm'],     [36,'Kr','Kriptón',18,4,'gn'],
+  [37,'Rb','Rubidio',1,5,'me'],   [38,'Sr','Estroncio',2,5,'me'],  [39,'Y','Itrio',3,5,'me'],
+  [40,'Zr','Circonio',4,5,'me'],  [41,'Nb','Niobio',5,5,'me'],     [42,'Mo','Molibdeno',6,5,'me'],
+  [43,'Tc','Tecnecio',7,5,'me'],  [44,'Ru','Rutenio',8,5,'me'],    [45,'Rh','Rodio',9,5,'me'],
+  [46,'Pd','Paladio',10,5,'me'],  [47,'Ag','Plata',11,5,'me'],     [48,'Cd','Cadmio',12,5,'me'],
+  [49,'In','Indio',13,5,'me'],    [50,'Sn','Estaño',14,5,'me'],    [51,'Sb','Antimonio',15,5,'sm'],
+  [52,'Te','Teluro',16,5,'sm'],   [53,'I','Yodo',17,5,'nm'],       [54,'Xe','Xenón',18,5,'gn'],
+  [55,'Cs','Cesio',1,6,'me'],     [56,'Ba','Bario',2,6,'me'],
+  [72,'Hf','Hafnio',4,6,'me'],    [73,'Ta','Tántalo',5,6,'me'],    [74,'W','Wolframio',6,6,'me'],
+  [75,'Re','Renio',7,6,'me'],     [76,'Os','Osmio',8,6,'me'],      [77,'Ir','Iridio',9,6,'me'],
+  [78,'Pt','Platino',10,6,'me'],  [79,'Au','Oro',11,6,'me'],       [80,'Hg','Mercurio',12,6,'me'],
+  [81,'Tl','Talio',13,6,'me'],    [82,'Pb','Plomo',14,6,'me'],     [83,'Bi','Bismuto',15,6,'me'],
+  [84,'Po','Polonio',16,6,'sm'],  [85,'At','Astato',17,6,'sm'],    [86,'Rn','Radón',18,6,'gn'],
+  [87,'Fr','Francio',1,7,'me'],   [88,'Ra','Radio',2,7,'me']
+];
+
+/* Otras formas correctas de escribir el nombre */
+const ALT = {
+  Zn:['Zinc'], Kr:['Criptón'], Zr:['Zirconio'], Te:['Telurio'],
+  I:['Iodo'], Ta:['Tantalio'], W:['Tungsteno'], At:['Ástato']
+};
+
+/* Curiosidades: sobre todo, símbolos que no se parecen al nombre en español */
+const NOTA = {
+  H:'Está en el grupo 1, pero no es un metal alcalino: es un no metal.',
+  Na:'Su símbolo viene del latín <i>natrium</i>.',
+  K:'Su símbolo viene del latín <i>kalium</i>, que procede del árabe <i>al-qali</i> (ceniza de plantas).',
+  Fe:'Su símbolo viene del latín <i>ferrum</i>. Piensa en «ferretería».',
+  Cu:'Su símbolo viene del latín <i>cuprum</i>, por la isla de Chipre, famosa por sus minas de cobre.',
+  Ag:'Su símbolo viene del latín <i>argentum</i>. Argentina debe su nombre a la plata.',
+  Au:'Su símbolo viene del latín <i>aurum</i>. Piensa en «áureo» o «aureola».',
+  Hg:'Su símbolo viene de <i>hydrargyrum</i>, «plata líquida»: es un metal líquido a temperatura ambiente.',
+  Pb:'Su símbolo viene del latín <i>plumbum</i>. Las tuberías se hacían de plomo: en inglés, fontanero es <i>plumber</i>.',
+  Sn:'Su símbolo viene del latín <i>stannum</i>.',
+  Sb:'Su símbolo viene del latín <i>stibium</i>.',
+  S:'Su símbolo viene del latín <i>sulphur</i>. Piensa en «sulfato» o «sulfuro».',
+  W:'Su símbolo viene de <i>Wolfram</i>, su nombre en alemán. También se llama tungsteno.',
+  Y:'Debe su nombre a Ytterby, un pueblo de Suecia.',
+  N:'Forma el 78 % del aire que respiramos.',
+  Zn:'También se escribe «zinc».'
+};
+
+const TIPO = { nm:'No metal', sm:'Semimetal', me:'Metal', gn:'Gas noble' };
+const ELS = RAW.map(([z,s,n,g,p,c]) => ({ z, s, n, g, p, c, alt: ALT[s] || [], nota: NOTA[s] || '' }));
+
+const FAMILIA = { 1:'alcalinos', 2:'alcalinotérreos', 13:'térreos', 14:'carbonoideos', 15:'nitrogenoideos', 16:'anfígenos', 17:'halógenos', 18:'gases nobles' };
+function familia(e){
+  if (e.z === 1) return '';
+  if (e.g >= 3 && e.g <= 12) return 'metales de transición';
+  return FAMILIA[e.g];
+}
+function grupoTxt(e){ const f = familia(e); return 'Grupo ' + e.g + (f ? ' (' + f + ')' : ''); }
+function gkey(e){ return (e.g >= 3 && e.g <= 12) ? 'tr' : 'g' + e.g; }
+function delEl(e){ return e.s === 'Ag' ? 'de la plata' : 'del ' + e.n.toLowerCase(); }
+
+/* ---------- utilidades ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function shuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const norm = s => s.toLowerCase().replace(/\s+/g, ' ').trim();
+const strip = s => norm(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function lev(a, b){
+  const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+  let prev = Array.from({length: n + 1}, (_, j) => j);
+  for (let i = 1; i <= m; i++){
+    const cur = [i];
+    for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[n];
+}
+function shakeEl(el){ el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+
+/* ---------- almacenamiento local (con protección) ---------- */
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k){ try { localStorage.removeItem(k); } catch (e) {} }
+};
+const PKEY = 'tabla2eso-progreso-v1', CKEY = 'tabla2eso-ajustes-v1';
+let PROG = store.get(PKEY, {});
+function saveResult(z, ok){ const r = PROG[z] || [0, 0]; ok ? r[0]++ : r[1]++; PROG[z] = r; store.set(PKEY, PROG); }
+function level(z){
+  const r = PROG[z]; if (!r || r[0] + r[1] === 0) return 'none';
+  const rate = r[0] / (r[0] + r[1]);
+  if (r[0] >= 3 && rate >= 0.8) return 'good';
+  if (rate >= 0.5) return 'mid';
+  return 'bad';
+}
+
+/* =========================================================
+   TABLA PERIÓDICA
+   ========================================================= */
+function buildTable(opts = {}){
+  const t = document.createElement('div');
+  t.className = 'pt';
+  const place = (el, col, row, colEnd, rowEnd) => {
+    el.style.gridColumn = colEnd ? col + ' / ' + colEnd : col;
+    el.style.gridRow = rowEnd ? row + ' / ' + rowEnd : row;
+    t.appendChild(el);
+  };
+  const div = (cls, html) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; return d; };
+  for (let g = 1; g <= 18; g++) place(div('gh', g), g + 1, 1);
+  for (let p = 1; p <= 7; p++) place(div('ph', p), 1, p + 1);
+
+  const cells = new Map();
+  for (const e of ELS){
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'cell c-' + e.c;
+    b.innerHTML = '<span class="z">' + e.z + '</span><span class="sy">' + e.s + '</span><span class="nm">' + esc(e.n) + '</span>';
+    b.setAttribute('aria-label', opts.anonymous ? ('Grupo ' + e.g + ', periodo ' + e.p) : (e.n + ', ' + e.s + ', número atómico ' + e.z));
+    if (!opts.anonymous) b.title = e.n;
+    b.addEventListener('click', () => opts.onClick && opts.onClick(e, b));
+    cells.set(e.z, b);
+    place(b, e.g + 1, e.p + 1);
+  }
+  place(div('ph-cell', '<b>57–71</b>Lantanoides'), 4, 7);
+  place(div('ph-cell', '<b>89–103</b>Actinoides'), 4, 8);
+  place(div('ph-cell', '<b>104–118</b>Del rutherfordio en adelante: no entran este curso'), 5, 8, 20);
+
+  let slot = null;
+  if (opts.slot){ slot = div('slot', ''); place(slot, 4, 2, 14, 5); }
+  return { t, cells, slot };
+}
+
+/* =========================================================
+   VISTA ESTUDIAR
+   ========================================================= */
+const study = { show: 'all', color: 'type', sel: null };
+let ST = null;
+
+function renderStudy(){
+  const host = $('#study-table');
+  host.innerHTML = '';
+  ST = buildTable({ slot: true, onClick: (e, b) => { b.classList.add('revealed'); selectStudy(e); } });
+  host.appendChild(ST.t);
+  applyStudyShow();
+  applyStudyColor();
+  if (study.sel) selectStudy(study.sel); else showEmptyCard();
+}
+function showEmptyCard(){
+  ST.slot.innerHTML = '<div class="info-empty">👆 <b>Toca un elemento</b> para ver su ficha.<br><span style="font-size:.85rem">Prueba el modo «Nada (repaso)»: piensa la respuesta y toca para comprobarla.</span></div>';
+}
+function selectStudy(e){
+  study.sel = e;
+  ST.cells.forEach(c => c.classList.remove('sel'));
+  ST.cells.get(e.z).classList.add('sel');
+  const r = PROG[e.z];
+  const prog = r ? '<br>Tus respuestas: <b>' + r[0] + '</b> ✓ · <b>' + r[1] + '</b> ✗' : '';
+  ST.slot.innerHTML =
+    '<div class="info">' +
+      '<div class="tile c-' + e.c + '"><span class="z">' + e.z + '</span><span class="sy">' + e.s + '</span><span class="nm">' + esc(e.n) + '</span></div>' +
+      '<div style="min-width:0">' +
+        '<h3>' + esc(e.n) + '</h3>' +
+        '<p class="meta">Símbolo <b>' + e.s + '</b> · Número atómico <b>' + e.z + '</b><br>' +
+        '<b>' + grupoTxt(e) + '</b> · Periodo <b>' + e.p + '</b> · <b>' + TIPO[e.c] + '</b>' +
+        (e.alt.length ? '<br>También: ' + e.alt.map(esc).join(', ') : '') + prog + '</p>' +
+        (e.nota && e.z !== 30 ? '<p class="nota">💡 ' + e.nota + '</p>' : '') +
+      '</div>' +
+    '</div>';
+}
+function applyStudyShow(){
+  const t = ST.t;
+  t.classList.toggle('hide-sym', study.show === 'name' || study.show === 'none');
+  t.classList.toggle('hide-name', study.show === 'sym' || study.show === 'none');
+  ST.cells.forEach(c => c.classList.remove('revealed'));
+  $('#study-tip').textContent = {
+    all: 'Toca cualquier elemento para ver su ficha.',
+    sym: 'Solo se ven los símbolos. ¿Sabes cómo se llama cada uno? Toca para comprobarlo.',
+    name: 'Solo se ven los nombres. ¿Sabes su símbolo? Toca para comprobarlo.',
+    none: 'Modo repaso: piensa qué elemento va en cada casilla y tócala para descubrirlo.'
+  }[study.show];
+}
+function applyStudyColor(){
+  const prog = study.color === 'progress';
+  ST.t.classList.toggle('color-progress', prog);
+  const counts = { good: 0, mid: 0, bad: 0, none: 0 };
+  ST.cells.forEach((c, z) => {
+    c.classList.remove('p-none', 'p-bad', 'p-mid', 'p-good');
+    const l = level(z); counts[l]++;
+    c.classList.add('p-' + l);
+  });
+  const lg = $('#study-legend');
+  if (prog){
+    lg.innerHTML =
+      '<span><i style="background:var(--ok-bg);border-color:var(--ok)"></i>Dominado</span>' +
+      '<span><i style="background:var(--warn-bg);border-color:var(--warn)"></i>Aprendiendo</span>' +
+      '<span><i style="background:var(--ko-bg);border-color:var(--ko)"></i>Hay que repasar</span>' +
+      '<span><i style="background:var(--none);border-color:var(--none-b)"></i>Sin practicar</span>';
+    $('#progress-row').hidden = false;
+    $('#progress-stats').innerHTML = 'Dominas <b>' + counts.good + '</b> de ' + ELS.length + ' elementos · aprendiendo: <b>' + counts.mid + '</b> · por repasar: <b>' + counts.bad + '</b>';
+    $('#practice-weak').disabled = counts.mid + counts.bad === 0;
+  } else {
+    lg.innerHTML =
+      '<span><i class="c-nm"></i>No metales</span>' +
+      '<span><i class="c-sm"></i>Semimetales</span>' +
+      '<span><i class="c-me"></i>Metales</span>' +
+      '<span><i class="c-gn"></i>Gases nobles</span>';
+    $('#progress-row').hidden = true;
+  }
+}
+function bindSeg(container, getter, setter){
+  const btns = $$('button', container);
+  const sync = () => btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(getter()))));
+  btns.forEach(b => b.addEventListener('click', () => { setter(b.dataset.v); sync(); }));
+  sync();
+  return sync;
+}
+bindSeg($('[data-study="show"]'), () => study.show, v => { study.show = v; applyStudyShow(); });
+bindSeg($('[data-study="color"]'), () => study.color, v => { study.color = v; applyStudyColor(); });
+
+let resetArmed = null;
+$('#reset-progress').addEventListener('click', e => {
+  const b = e.currentTarget;
+  if (!resetArmed){
+    b.textContent = '¿Seguro? Pulsa otra vez';
+    resetArmed = setTimeout(() => { resetArmed = null; b.textContent = 'Borrar mi progreso'; }, 3000);
+    return;
+  }
+  clearTimeout(resetArmed); resetArmed = null;
+  PROG = {}; store.del(PKEY);
+  b.textContent = 'Borrar mi progreso';
+  applyStudyColor();
+  if (study.sel) selectStudy(study.sel);
+});
+$('#practice-weak').addEventListener('click', () => {
+  const list = ELS.filter(e => ['bad', 'mid'].includes(level(e.z)));
+  if (!list.length) return;
+  setTab('practicar');
+  startQuiz(list.map(e => ({ el: e, dir: dirFor(cfg.mode) })));
+});
+
+/* =========================================================
+   PESTAÑAS
+   ========================================================= */
+function setTab(name){
+  ['estudiar', 'practicar'].forEach(n => {
+    $('#tab-' + n).setAttribute('aria-selected', String(n === name));
+    $('#view-' + n).hidden = n !== name;
+  });
+  if (name === 'estudiar') renderStudy();
+  window.scrollTo({ top: 0 });
+}
+$('#tab-estudiar').addEventListener('click', () => setTab('estudiar'));
+$('#tab-practicar').addEventListener('click', () => setTab('practicar'));
+
+/* =========================================================
+   AJUSTES DE PRÁCTICA
+   ========================================================= */
+const GROUPS = [
+  ['g1','1 · Alcalinos (+ H)'], ['g2','2 · Alcalinotérreos'], ['tr','3–12 · Transición'],
+  ['g13','13 · Térreos'], ['g14','14 · Carbonoideos'], ['g15','15 · Nitrogenoideos'],
+  ['g16','16 · Anfígenos'], ['g17','17 · Halógenos'], ['g18','18 · Gases nobles']
+];
+const defaults = { mode: 's2n', diff: 'easy', count: '10', strictCase: true, strictAcc: false,
+                   groups: GROUPS.map(g => g[0]), periods: [1,2,3,4,5,6,7] };
+const saved = store.get(CKEY, {});
+const cfg = Object.assign({}, defaults, saved);
+const selGroups = new Set(cfg.groups), selPeriods = new Set(cfg.periods);
+function saveCfg(){ cfg.groups = [...selGroups]; cfg.periods = [...selPeriods]; store.set(CKEY, cfg); }
+
+function selectedEls(){ return ELS.filter(e => selGroups.has(gkey(e)) && selPeriods.has(e.p)); }
+function updateSelCount(){
+  const n = selectedEls().length;
+  $('#sel-count').textContent = n === 0 ? 'No has elegido ningún elemento.' : n + (n === 1 ? ' elemento seleccionado' : ' elementos seleccionados');
+  $('#count-all').textContent = 'Todas (' + n + ')';
+  $('#start').disabled = n === 0;
+}
+function updateDiffDesc(){
+  const loc = cfg.mode === 'loc';
+  $('#diff-desc').textContent = loc
+    ? (cfg.diff === 'easy' ? 'Fácil: la tabla muestra los símbolos y los colores.' : 'Difícil: la tabla está en blanco. Tienes que saber dónde está cada elemento.')
+    : (cfg.diff === 'easy' ? 'Fácil: eliges la respuesta entre 4 opciones.' : 'Difícil: escribes la respuesta tú.');
+  $('#strict-opts').hidden = loc || cfg.diff !== 'hard';
+}
+bindSeg($('[data-cfg="mode"]'), () => cfg.mode, v => { cfg.mode = v; updateDiffDesc(); saveCfg(); });
+bindSeg($('[data-cfg="diff"]'), () => cfg.diff, v => { cfg.diff = v; updateDiffDesc(); saveCfg(); });
+bindSeg($('[data-cfg="count"]'), () => cfg.count, v => { cfg.count = v; saveCfg(); });
+$('#strict-case').checked = cfg.strictCase;
+$('#strict-acc').checked = cfg.strictAcc;
+$('#strict-case').addEventListener('change', e => { cfg.strictCase = e.target.checked; saveCfg(); });
+$('#strict-acc').addEventListener('change', e => { cfg.strictAcc = e.target.checked; saveCfg(); });
+
+function makeChips(host, items, set){
+  host.innerHTML = '';
+  items.forEach(([k, label]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = label;
+    const sync = () => b.setAttribute('aria-pressed', String(set.has(k)));
+    b.addEventListener('click', () => { set.has(k) ? set.delete(k) : set.add(k); sync(); updateSelCount(); saveCfg(); });
+    sync(); host.appendChild(b);
+  });
+}
+function renderChips(){
+  makeChips($('#group-chips'), GROUPS, selGroups);
+  makeChips($('#period-chips'), [1,2,3,4,5,6,7].map(p => [p, 'Periodo ' + p]), selPeriods);
+  updateSelCount();
+}
+$('#sel-all').addEventListener('click', () => { GROUPS.forEach(g => selGroups.add(g[0])); [1,2,3,4,5,6,7].forEach(p => selPeriods.add(p)); renderChips(); saveCfg(); });
+$('#sel-none').addEventListener('click', () => { selGroups.clear(); renderChips(); saveCfg(); });
+renderChips(); updateDiffDesc();
+
+/* =========================================================
+   CUESTIONARIO
+   ========================================================= */
+let Q = null;
+const PRAISE = ['¡Correcto!', '¡Muy bien!', '¡Genial!', '¡Exacto!', '¡Perfecto!', '¡Eso es!'];
+function dirFor(mode){ return mode === 'mix' ? (Math.random() < 0.5 ? 's2n' : 'n2s') : mode; }
+
+function startQuiz(items){
+  if (!items){
+    let pool = shuffle(selectedEls().slice());
+    if (cfg.count !== 'all') pool = pool.slice(0, Number(cfg.count));
+    items = pool.map(e => ({ el: e, dir: dirFor(cfg.mode) }));
+  } else {
+    items = shuffle(items.slice());
+  }
+  if (!items.length) return;
+  Q = { items, i: 0, score: 0, streak: 0, best: 0, hints: 0, wrong: [], answered: false,
+        diff: cfg.diff, strictCase: cfg.strictCase, strictAcc: cfg.strictAcc };
+  $('#setup').hidden = true; $('#results').hidden = true; $('#quiz').hidden = false;
+  renderQuestion();
+}
+
+function updateTop(){
+  $('#q-count').textContent = 'Pregunta ' + Math.min(Q.i + 1, Q.items.length) + ' de ' + Q.items.length;
+  $('#q-bar').style.width = ((Q.i + (Q.answered ? 1 : 0)) / Q.items.length * 100) + '%';
+  $('#q-score').textContent = '✓ ' + Q.score;
+  $('#q-streak').textContent = '🔥 ' + Q.streak;
+}
+
+function optionsFor(it){
+  const e = it.el, others = ELS.filter(x => x !== e);
+  let picks = [];
+  const add = v => { if (v && !picks.includes(v) && picks.length < 3) picks.push(v); };
+  if (it.dir === 's2n'){
+    const L = e.s[0];
+    const near = shuffle(others.filter(x => x.s[0] === L || strip(x.n)[0] === L.toLowerCase()));
+    near.forEach(x => add(x.n));
+    shuffle(others.slice()).forEach(x => add(x.n));
+    return shuffle([e.n, ...picks]).map(v => ({ v, ok: v === e.n }));
+  } else {
+    const st = strip(e.n).replace(/[^a-z]/g, ''), L = st[0].toUpperCase();
+    const fakes = shuffle([L + st[1], L + st[2], L + st[st.length - 1], L].filter(x => x !== e.s));
+    const reals = shuffle(others.filter(x => x.s[0] === L || x.s[0] === e.s[0]).map(x => x.s));
+    const ok = v => v !== e.s;
+    if (fakes.length) add(fakes[0]);
+    reals.filter(ok).forEach(add);
+    fakes.slice(1).filter(ok).forEach(add);
+    shuffle(others.map(x => x.s)).forEach(add);
+    return shuffle([e.s, ...picks]).map(v => ({ v, ok: v === e.s }));
+  }
+}
+
+function checkName(v, e, strictAcc){
+  const cands = [e.n, ...e.alt], nv = norm(v), sv = strip(v);
+  const altHit = e.alt.find(c => norm(c) === nv);
+  if (norm(e.n) === nv) return { ok: true };
+  if (altHit) return { ok: true, msg: 'También es correcto. En la tabla aparece como <b>' + esc(e.n) + '</b>.' };
+  if (cands.some(c => strip(c) === sv))
+    return strictAcc ? { ok: false, msg: 'Casi: fíjate en las tildes (o en la ñ).' }
+                     : { ok: true, msg: '¡Ojo con la tilde! Se escribe <b>' + esc(e.n) + '</b>.' };
+  if (sv === e.s.toLowerCase()) return { retry: 'Eso es el símbolo. Escribe el <b>nombre</b> del elemento.' };
+  const other = ELS.find(x => x !== e && [x.n, ...x.alt].some(c => strip(c) === sv));
+  if (other) return { ok: false, msg: 'El ' + (other.s === 'Ag' ? 'elemento plata' : other.n.toLowerCase()) + ' es otro elemento: su símbolo es <b>' + other.s + '</b>.' };
+  if (sv.length > 3 && cands.some(c => lev(strip(c), sv) <= 1)) return { ok: false, msg: '¡Casi! Revisa cómo se escribe.' };
+  return { ok: false };
+}
+function checkSym(v, e, strictCase){
+  const t = v.replace(/\s+/g, '');
+  if (t === e.s) return { ok: true };
+  const how = e.s.length === 1 ? 'en mayúscula' : 'con la primera letra en mayúscula y la segunda en minúscula';
+  if (t.toLowerCase() === e.s.toLowerCase())
+    return strictCase ? { ok: false, msg: 'Cuidado con las mayúsculas: se escribe <b>' + e.s + '</b>, ' + how + '.' }
+                      : { ok: true, msg: 'Recuerda: se escribe <b>' + e.s + '</b>, ' + how + '.' };
+  if ([e.n, ...e.alt].some(c => strip(c) === strip(v))) return { retry: 'Ese es el nombre. Escribe el <b>símbolo</b> (una o dos letras).' };
+  const other = ELS.find(x => x.s.toLowerCase() === t.toLowerCase());
+  if (other) return { ok: false, msg: '<b>' + other.s + '</b> es el símbolo ' + delEl(other) + '.' };
+  return { ok: false };
+}
+
+function renderQuestion(){
+  const it = Q.items[Q.i], e = it.el, easy = Q.diff === 'easy', loc = it.dir === 'loc';
+  Q.answered = false; Q.hinted = false;
+  updateTop();
+  const body = $('#qbody');
+  body.classList.toggle('wide', loc);
+  let h = '';
+  if (it.dir === 's2n'){
+    h += '<p class="ask">¿Cómo se llama este elemento?</p>' +
+         '<div class="prompt"><div class="tile c-' + e.c + '"><span class="z">' + e.z + '</span><span class="sy">' + e.s + '</span></div></div>';
+  } else if (it.dir === 'n2s'){
+    h += '<p class="ask">¿Cuál es el símbolo de este elemento?</p>' +
+         '<div class="prompt"><div class="name-big">' + esc(e.n) + '</div></div>';
+  } else {
+    h += '<div class="loc-prompt"><p class="ask">Toca en la tabla dónde está el elemento:</p><div class="name-big">' + esc(e.n) + '</div></div>';
+  }
+  const tools = '<div class="q-tools"><button class="btn ghost" id="hint-btn" type="button">💡 Pista</button>' +
+                (!easy && !loc ? '<button class="btn ghost" id="idk" type="button">No lo sé</button>' : '') + '</div>' +
+                '<div class="hint" id="hint" hidden></div>';
+  const fb = '<div class="fb" id="fb" aria-live="polite" hidden></div><div class="next-row"><button class="btn primary big" id="next" type="button" hidden>Siguiente →</button></div>';
+
+  if (loc){
+    h += tools + fb + '<div class="pt-wrap" id="loc-table" style="margin-top:12px"></div>';
+  } else if (easy){
+    h += '<div class="opts" id="opts"></div>' + tools + fb;
+  } else {
+    h += '<form class="typed" id="typed" autocomplete="off">' +
+         '<input id="ans" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" ' +
+         'maxlength="20" placeholder="' + (it.dir === 's2n' ? 'Escribe el nombre' : 'Escribe el símbolo') + '" aria-label="Tu respuesta">' +
+         '<button class="btn primary big" type="submit">Comprobar</button></form>' + tools + fb;
+  }
+  body.innerHTML = h;
+
+  $('#hint-btn').addEventListener('click', () => showHint(it));
+  $('#next').addEventListener('click', nextQuestion);
+
+  if (loc){
+    const T = buildTable({ anonymous: true, onClick: (x, b) => {
+      if (Q.answered) return;
+      const ok = x === e;
+      T.cells.get(e.z).classList.add('r-ok');
+      if (!ok) b.classList.add('r-ko');
+      T.cells.forEach(c => c.disabled = true);
+      finish(ok, x.n + ' (' + x.s + ')', ok ? '' : 'Has tocado el ' + (x.s === 'Ag' ? 'elemento plata' : x.n.toLowerCase()) + ' (' + x.s + '): grupo ' + x.g + ', periodo ' + x.p + '.');
+    }});
+    if (!easy) T.t.classList.add('neutral');
+    $('#loc-table').appendChild(T.t);
+  } else if (easy){
+    const box = $('#opts');
+    optionsFor(it).forEach((o, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt' + (it.dir === 'n2s' ? ' sym' : '');
+      b.innerHTML = '<kbd>' + (i + 1) + '</kbd><span>' + esc(o.v) + '</span>';
+      b.addEventListener('click', () => {
+        if (Q.answered) return;
+        $$('.opt', box).forEach((x, j) => { x.disabled = true; });
+        $$('.opt', box).forEach(x => { if (x.querySelector('span').textContent === (it.dir === 'n2s' ? e.s : e.n)) x.classList.add('good'); });
+        if (!o.ok) b.classList.add('bad');
+        finish(o.ok, o.v);
+      });
+      box.appendChild(b);
+    });
+  } else {
+    const form = $('#typed'), input = $('#ans');
+    form.addEventListener('submit', ev => {
+      ev.preventDefault();
+      if (Q.answered) return;
+      const v = input.value;
+      if (!v.trim()){ shakeEl(input); input.focus(); return; }
+      const r = it.dir === 's2n' ? checkName(v, e, Q.strictAcc) : checkSym(v, e, Q.strictCase);
+      if (r.retry){ const hb = $('#hint'); hb.hidden = false; hb.innerHTML = r.retry; shakeEl(input); input.select(); return; }
+      input.disabled = true; form.querySelector('button').disabled = true;
+      input.classList.add(r.ok ? 'good' : 'bad');
+      finish(r.ok, v.trim(), r.msg);
+    });
+    $('#idk').addEventListener('click', () => {
+      if (Q.answered) return;
+      input.disabled = true; form.querySelector('button').disabled = true;
+      finish(false, '(no lo sabía)');
+    });
+    setTimeout(() => input.focus(), 30);
+  }
+}
+
+function showHint(it){
+  if (Q.answered) return;
+  const e = it.el, hb = $('#hint');
+  if (!Q.hinted){ Q.hinted = true; Q.hints++; }
+  let t;
+  if (it.dir === 's2n') t = 'Empieza por «<b>' + e.n[0] + '</b>» y tiene ' + e.n.length + ' letras. Está en el grupo ' + e.g + ', periodo ' + e.p + '.';
+  else if (it.dir === 'n2s') t = 'Su símbolo tiene ' + (e.s.length === 1 ? '<b>una</b> letra' : '<b>dos</b> letras') + '. ' + (e.nota && /símbolo/.test(e.nota) ? e.nota : 'Es un ' + TIPO[e.c].toLowerCase() + ' del grupo ' + e.g + '.');
+  else t = 'Es un <b>' + TIPO[e.c].toLowerCase() + '</b> del <b>periodo ' + e.p + '</b>' + (familia(e) ? ' y pertenece a los ' + familia(e) : '') + '.';
+  hb.hidden = false; hb.innerHTML = '💡 ' + t;
+  $('#hint-btn').disabled = true;
+}
+
+function finish(ok, given, msg){
+  const it = Q.items[Q.i], e = it.el;
+  Q.answered = true;
+  saveResult(e.z, ok);
+  if (ok){ Q.score++; Q.streak++; Q.best = Math.max(Q.best, Q.streak); }
+  else { Q.streak = 0; Q.wrong.push({ el: e, dir: it.dir, given }); }
+  updateTop();
+  const correct = it.dir === 's2n' ? esc(e.n) : it.dir === 'n2s' ? e.s : 'grupo ' + e.g + ', periodo ' + e.p;
+  const fb = $('#fb');
+  fb.className = 'fb ' + (ok ? 'ok' : 'ko');
+  fb.hidden = false;
+  fb.innerHTML =
+    '<div class="fb-head">' + (ok ? '✓ ' + pick(PRAISE) + (Q.streak >= 3 ? ' 🔥 ' + Q.streak + ' seguidas' : '') : '✗ No es correcto') + '</div>' +
+    (msg ? '<p>' + msg + '</p>' : '') +
+    (!ok ? '<p>La respuesta correcta es <b>' + correct + '</b>.</p>' : '') +
+    '<div class="fb-info"><span class="mini c-' + e.c + '">' + e.s + '</span><span><b>' + esc(e.n) + '</b> · Z = ' + e.z + ' · ' + grupoTxt(e) + ' · Periodo ' + e.p + ' · ' + TIPO[e.c] + '</span></div>' +
+    (e.nota ? '<p class="nota">💡 ' + e.nota + '</p>' : '');
+  const hb = $('#hint-btn'); if (hb) hb.disabled = true;
+  const idk = $('#idk'); if (idk) idk.disabled = true;
+  const nx = $('#next');
+  nx.hidden = false;
+  nx.textContent = Q.i + 1 >= Q.items.length ? 'Ver resultados' : 'Siguiente →';
+  nx.focus({ preventScroll: it.dir === 'loc' });
+}
+
+function nextQuestion(){
+  if (!Q || !Q.answered) return;
+  Q.i++;
+  if (Q.i >= Q.items.length) showResults(); else renderQuestion();
+}
+
+function showResults(){
+  const n = Q.items.length, pct = Math.round(Q.score / n * 100);
+  const title = pct === 100 ? '¡Perfecto! 🏆' : pct >= 80 ? '¡Muy bien! 🎉' : pct >= 50 ? 'Vas por buen camino 💪' : '¡Sigue practicando! 📚';
+  const tip = pct === 100 ? 'No has fallado ninguno. Prueba en modo difícil o con más elementos.'
+            : pct >= 80 ? 'Ya casi los dominas. Repasa los fallos y lo tendrás.'
+            : pct >= 50 ? 'Repasa los fallos y vuelve a intentarlo.'
+            : 'Vuelve a «Estudiar», repasa la tabla y repite la ronda.';
+  let h = '<div class="res-head"><div class="ring" style="--p:' + pct + '"><b>' + pct + '%</b></div><div>' +
+          '<h2>' + title + '</h2><p>Has acertado <b>' + Q.score + '</b> de <b>' + n + '</b>.</p>' +
+          '<p>Mejor racha: <b>' + Q.best + '</b> · Pistas usadas: <b>' + Q.hints + '</b></p><p>' + tip + '</p></div></div>';
+  if (Q.wrong.length){
+    h += '<h2 style="text-align:center;margin-top:10px">Para repasar</h2><ul class="wrong-list">' +
+      Q.wrong.map(w => '<li><span class="mini c-' + w.el.c + '">' + w.el.s + '</span><span><b>' + esc(w.el.n) + '</b> · ' + w.el.s +
+        (w.dir === 'loc' ? ' · grupo ' + w.el.g + ', periodo ' + w.el.p : '') + '</span><span class="given">Tu respuesta: ' + esc(w.given) + '</span></li>').join('') + '</ul>';
+  }
+  h += '<div class="res-actions">' +
+       (Q.wrong.length ? '<button class="btn primary big" id="r-wrong">🔁 Repasar los fallos (' + Q.wrong.length + ')</button>' : '') +
+       '<button class="btn ' + (Q.wrong.length ? '' : 'primary ') + 'big" id="r-again">Otra ronda</button>' +
+       '<button class="btn big" id="r-setup">Cambiar ajustes</button></div>';
+  const res = $('#results');
+  res.innerHTML = h;
+  $('#quiz').hidden = true; res.hidden = false;
+  const wrong = Q.wrong.map(w => ({ el: w.el, dir: w.dir }));
+  const rw = $('#r-wrong'); if (rw) rw.addEventListener('click', () => startQuiz(wrong));
+  $('#r-again').addEventListener('click', () => startQuiz());
+  $('#r-setup').addEventListener('click', backToSetup);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function backToSetup(){
+  Q = null;
+  $('#quiz').hidden = true; $('#results').hidden = true; $('#setup').hidden = false;
+  updateSelCount();
+}
+$('#start').addEventListener('click', () => startQuiz());
+$('#quit').addEventListener('click', backToSetup);
+
+/* Teclado: 1-4 para elegir opción, Intro para seguir */
+document.addEventListener('keydown', ev => {
+  if (!Q || $('#quiz').hidden) return;
+  const tag = ev.target.tagName;
+  if (Q.answered && ev.key === 'Enter' && tag !== 'BUTTON' && tag !== 'INPUT'){ ev.preventDefault(); nextQuestion(); return; }
+  if (!Q.answered && /^[1-4]$/.test(ev.key) && tag !== 'INPUT'){
+    const b = $$('#opts .opt')[Number(ev.key) - 1];
+    if (b) b.click();
+  }
+});
+
+renderStudy();
+})();
+</script>
+</body>
+</html>

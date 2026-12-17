@@ -1,0 +1,41 @@
+# Los elementos químicos · 2º ESO
+
+Aplicación web interactiva para aprender los **nombres y símbolos de los elementos químicos** en 2º de la ESO.
+
+Incluye los **73 elementos** que entran en el curso: del hidrógeno (1) al bario (56) y del hafnio (72) al radio (88).
+No incluye los lantanoides (57–71), los actinoides (89–103) ni los elementos a partir del rutherfordio (104).
+
+## Qué se puede hacer
+
+### 📖 Estudiar
+- Tabla periódica con los colores del libro: no metales, semimetales, metales y gases nobles.
+- Al tocar un elemento aparece su ficha: número atómico, grupo y familia, periodo y tipo.
+- Curiosidades sobre los símbolos «raros» (Na, K, Fe, Cu, Ag, Au, Hg, Pb, Sn, Sb, S, W).
+- Modo repaso: se ocultan los símbolos, los nombres o ambos, y el alumno toca cada casilla para comprobar.
+- «Mi progreso»: colorea la tabla según lo que el alumno domina y permite practicar solo los elementos que más falla.
+
+### 🎯 Practicar
+- **Símbolo → Nombre**, **Nombre → Símbolo**, **Mezcla** y **¿Dónde está en la tabla?**
+- **Fácil:** elegir entre 4 opciones. Los distractores son las confusiones típicas, como So para el sodio o Nitrógeno para Na.
+- **Difícil:** escribir la respuesta. Se puede exigir o no la tilde y el uso correcto de mayúsculas en el símbolo.
+- Filtros por grupos (familias) y periodos para ir por partes.
+- Pistas, rachas, corrección explicada y, al final, repaso de los fallos.
+- Se puede usar con el teclado: las teclas 1–4 eligen una opción e Intro pasa a la siguiente pregunta.
+
+El progreso se guarda en el navegador del alumno (`localStorage`). No hay registro ni se envían datos a ningún sitio.
+
+## Publicarla con GitHub Pages
+
+1. En el repositorio, ve a **Settings → Pages**.
+2. En **Build and deployment → Source**, elige **Deploy from a branch**.
+3. Elige la rama **main**, la carpeta **/ (root)** y pulsa **Save**.
+4. En uno o dos minutos estará disponible en:
+   **https://josemagalan.github.io/tabla-periodica-2-eso/**
+
+## Personalizar
+
+Todo está en un único archivo, `index.html`, sin dependencias externas, así que también funciona sin conexión.
+
+- Los elementos están en la lista `RAW`, con el formato `[número atómico, símbolo, nombre, grupo, periodo, tipo]`.
+- Las formas alternativas aceptadas (Zinc, Criptón, Tungsteno, Iodo…) están en `ALT`.
+- Las curiosidades que aparecen en la ficha y en las correcciones están en `NOTA`.
