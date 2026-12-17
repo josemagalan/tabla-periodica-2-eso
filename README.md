@@ -15,9 +15,10 @@ No incluye los lantanoides (57–71), los actinoides (89–103) ni los elementos
 - «Mi progreso»: colorea la tabla según lo que el alumno domina y permite practicar solo los elementos que más falla.
 
 ### 🎯 Practicar
-- **Símbolo → Nombre**, **Nombre → Símbolo**, **Mezcla** y **¿Dónde está en la tabla?**
-- **Fácil:** elegir entre 4 opciones. Los distractores son las confusiones típicas, como So para el sodio o Nitrógeno para Na.
-- **Difícil:** escribir la respuesta. Se puede exigir o no la tilde y el uso correcto de mayúsculas en el símbolo.
+- Se ve un **símbolo** y hay que **escribir el nombre** (Fe → Hierro), o se ve un **nombre** y hay que **escribir el símbolo** (Hierro → Fe).
+  Por defecto, los dos tipos de pregunta salen mezclados, pero también se puede practicar solo uno de ellos.
+- Por defecto se responde **escribiendo**. Se puede exigir o no la tilde y el uso correcto de mayúsculas en el símbolo (Na, no NA).
+- Para empezar hay una opción más fácil: **elegir entre 4 opciones**. Las opciones incorrectas son confusiones típicas, como So para el sodio o Nitrógeno para Na.
 - Filtros por grupos (familias) y periodos para ir por partes.
 - Pistas, rachas, corrección explicada y, al final, repaso de los fallos.
 - Se puede usar con el teclado: las teclas 1–4 eligen una opción e Intro pasa a la siguiente pregunta.

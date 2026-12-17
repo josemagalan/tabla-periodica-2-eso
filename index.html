@@ -271,22 +271,22 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:0 16px 28px
     <!-- Ajustes -->
     <div class="panel" id="setup">
       <h2>¿Qué quieres practicar?</h2>
-      <p class="sub">Elige el tipo de pregunta, la dificultad y los elementos.</p>
+      <p class="sub">Elige el tipo de pregunta, cómo quieres responder y qué elementos practicar.</p>
       <div class="setup-grid">
         <div class="field">
           <span class="lbl">Tipo de pregunta</span>
           <div class="seg" data-cfg="mode">
-            <button data-v="s2n">Símbolo → Nombre</button>
-            <button data-v="n2s">Nombre → Símbolo</button>
-            <button data-v="mix">Mezcla</button>
-            <button data-v="loc">¿Dónde está en la tabla?</button>
+            <button data-v="mix">Las dos, mezcladas</button>
+            <button data-v="s2n">Símbolo → escribir el nombre</button>
+            <button data-v="n2s">Nombre → escribir el símbolo</button>
           </div>
+          <p class="desc" id="mode-desc"></p>
         </div>
         <div class="field">
-          <span class="lbl">Dificultad</span>
+          <span class="lbl">Forma de responder</span>
           <div class="seg" data-cfg="diff">
-            <button data-v="easy">Fácil</button>
-            <button data-v="hard">Difícil</button>
+            <button data-v="hard">Escribiendo</button>
+            <button data-v="easy">Eligiendo entre 4 opciones (más fácil)</button>
           </div>
           <p class="desc" id="diff-desc"></p>
           <div class="checks" id="strict-opts">
@@ -437,7 +437,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
   del(k){ try { localStorage.removeItem(k); } catch (e) {} }
 };
-const PKEY = 'tabla2eso-progreso-v1', CKEY = 'tabla2eso-ajustes-v1';
+const PKEY = 'tabla2eso-progreso-v1', CKEY = 'tabla2eso-ajustes-v2';
 let PROG = store.get(PKEY, {});
 function saveResult(z, ok){ const r = PROG[z] || [0, 0]; ok ? r[0]++ : r[1]++; PROG[z] = r; store.set(PKEY, PROG); }
 function level(z){
@@ -613,10 +613,11 @@ const GROUPS = [
   ['g13','13 · Térreos'], ['g14','14 · Carbonoideos'], ['g15','15 · Nitrogenoideos'],
   ['g16','16 · Anfígenos'], ['g17','17 · Halógenos'], ['g18','18 · Gases nobles']
 ];
-const defaults = { mode: 's2n', diff: 'easy', count: '10', strictCase: true, strictAcc: false,
+const defaults = { mode: 'mix', diff: 'hard', count: '10', strictCase: true, strictAcc: false,
                    groups: GROUPS.map(g => g[0]), periods: [1,2,3,4,5,6,7] };
 const saved = store.get(CKEY, {});
 const cfg = Object.assign({}, defaults, saved);
+if (!['mix', 's2n', 'n2s'].includes(cfg.mode)) cfg.mode = 'mix';
 const selGroups = new Set(cfg.groups), selPeriods = new Set(cfg.periods);
 function saveCfg(){ cfg.groups = [...selGroups]; cfg.periods = [...selPeriods]; store.set(CKEY, cfg); }
 
@@ -628,11 +629,15 @@ function updateSelCount(){
   $('#start').disabled = n === 0;
 }
 function updateDiffDesc(){
-  const loc = cfg.mode === 'loc';
-  $('#diff-desc').textContent = loc
-    ? (cfg.diff === 'easy' ? 'Fácil: la tabla muestra los símbolos y los colores.' : 'Difícil: la tabla está en blanco. Tienes que saber dónde está cada elemento.')
-    : (cfg.diff === 'easy' ? 'Fácil: eliges la respuesta entre 4 opciones.' : 'Difícil: escribes la respuesta tú.');
-  $('#strict-opts').hidden = loc || cfg.diff !== 'hard';
+  $('#mode-desc').innerHTML = {
+    mix: 'Unas veces verás un símbolo (por ejemplo, <b>Fe</b>) y tendrás que escribir su nombre (<b>Hierro</b>), y otras veces al revés.',
+    s2n: 'Verás un símbolo (por ejemplo, <b>Fe</b>) y tendrás que escribir su nombre (<b>Hierro</b>).',
+    n2s: 'Verás un nombre (por ejemplo, <b>Hierro</b>) y tendrás que escribir su símbolo (<b>Fe</b>).'
+  }[cfg.mode];
+  $('#diff-desc').textContent = cfg.diff === 'easy'
+    ? 'Eliges la respuesta entre 4 opciones. Sirve para empezar.'
+    : 'Escribes tú la respuesta: el nombre completo o el símbolo.';
+  $('#strict-opts').hidden = cfg.diff !== 'hard';
 }
 bindSeg($('[data-cfg="mode"]'), () => cfg.mode, v => { cfg.mode = v; updateDiffDesc(); saveCfg(); });
 bindSeg($('[data-cfg="diff"]'), () => cfg.diff, v => { cfg.diff = v; updateDiffDesc(); saveCfg(); });
